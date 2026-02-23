@@ -1,0 +1,20 @@
+{
+  "name": "vpulz-card-server",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "node dist/server.js",
+    "dev": "tsx src/server.ts",
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "body-parser": "^1.20.2",
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.17",
+    "@types/node": "^20.4.2",
+    "tsx": "^4.10.0",
+    "typescript": "5.6.3"
+  }
+}

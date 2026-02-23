@@ -1,0 +1,94 @@
+{
+  "user": {
+    "height": 198,
+    "weight": 120,
+    "phase": "MAINTENANCE"
+  },
+  "workout": [
+    {
+      "name": "Deadlift",
+      "sets": [
+        {
+          "reps": 5,
+          "weight": 160
+        },
+        {
+          "reps": 3,
+          "weight": 180
+        },
+        {
+          "reps": 2,
+          "weight": 200
+        }
+      ]
+    },
+    {
+      "name": "Bent-Over Row",
+      "sets": [
+        {
+          "reps": 8,
+          "weight": 80
+        },
+        {
+          "reps": 6,
+          "weight": 85
+        },
+        {
+          "reps": 6,
+          "weight": 87
+        }
+      ]
+    },
+    {
+      "name": "Weighted Pull-Up",
+      "sets": [
+        {
+          "reps": 6,
+          "weight": 35
+        },
+        {
+          "reps": 5,
+          "weight": 37
+        },
+        {
+          "reps": 4,
+          "weight": 40
+        }
+      ]
+    },
+    {
+      "name": "Lat Pulldown",
+      "sets": [
+        {
+          "reps": 10,
+          "weight": 63
+        },
+        {
+          "reps": 10,
+          "weight": 63
+        },
+        {
+          "reps": 8,
+          "weight": 68
+        }
+      ]
+    },
+    {
+      "name": "Face Pull",
+      "sets": [
+        {
+          "reps": 15,
+          "weight": 18
+        },
+        {
+          "reps": 15,
+          "weight": 18
+        },
+        {
+          "reps": 12,
+          "weight": 20
+        }
+      ]
+    }
+  ]
+}

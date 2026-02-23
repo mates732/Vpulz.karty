@@ -1,0 +1,45 @@
+{
+  "name": "generace-karet",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "source": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "start:expo": "cd expo-demo && npx expo start -c",
+    "dev:autostart": "node scripts/dev-start.js",
+    "stop-server": "npx kill-port 3000",
+    "sandbox:satori": "npx ts-node --transpile-only training-ground/runSatoriSandbox.ts"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "react-native": ">=0.73.0",
+    "react-native-fs": ">=2.0.0",
+    "react-native-share": ">=9.0.0",
+    "react-native-svg": ">=13.0.0",
+    "react-native-view-shot": ">=3.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.67",
+    "@types/react-native": "^0.72.8",
+    "react": "18.2.0",
+    "react-native": "^0.84.0",
+    "react-native-fs": "2.20.0",
+    "react-native-share": "10.0.0",
+    "react-native-svg": "14.1.0",
+    "react-native-view-shot": "3.7.0",
+    "typescript": "5.6.3"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@supabase/supabase-js": "^2.96.0",
+    "@types/express": "^5.0.6",
+    "@types/node": "^25.2.3",
+    "expo": "^54.0.33",
+    "express": "^5.2.1",
+    "satori": "^0.19.2"
+  }
+}

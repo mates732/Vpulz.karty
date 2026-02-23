@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Vpulz Expo Demo",
+    "slug": "vpulz-expo-demo",
+    "entryPoint": "./App.js",
+    "platforms": [
+      "ios",
+      "android"
+    ],
+    "sdkVersion": "54.0.0",
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    },
+    "updates": {
+      "enabled": true
+    },
+    "ios": {
+      "bundleIdentifier": "com.yourcompany.vpulz"
+    }
+  }
+}

@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vpulz Share Card Web Pilot</title>
+    <link
+      rel="preconnect"
+      href="https://fonts.googleapis.com"
+    />
+    <link
+      rel="preconnect"
+      href="https://fonts.gstatic.com"
+      crossorigin
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #04050f;
+        --panel: #0b0f1f;
+        --accent: #5ff3ff;
+        --accent-2: #3aa5ff;
+        --text: #e8eeff;
+        --text-sub: #9ba9cb;
+        --divider: rgba(255, 255, 255, 0.08);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
+        background: radial-gradient(circle at 20% 20%, rgba(90, 243, 255, 0.08), transparent 30%),
+          radial-gradient(circle at 80% 0%, rgba(58, 165, 255, 0.12), transparent 28%),
+          var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 32px;
+      }
+      .page {
+        width: min(1100px, 100%);
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 18px;
+      }
+      button {
+        background: linear-gradient(120deg, var(--accent), var(--accent-2));
+        color: #04121c;
+        border: none;
+        padding: 12px 16px;
+        border-radius: 12px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+        box-shadow: 0 10px 30px rgba(95, 243, 255, 0.25);
+      }
+      button.secondary {
+        background: #101427;
+        color: var(--text);
+        box-shadow: none;
+        border: 1px solid var(--divider);
+      }
+      button:active { transform: translateY(1px); }
+      .status {
+        font-size: 14px;
+        color: var(--text-sub);
+      }
+      .card-shell {
+        position: relative;
+        width: 360px;
+        height: 640px;
+        margin-inline: auto;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04);
+      }
+      .card-bg {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(160deg, rgba(95, 243, 255, 0.08), rgba(58, 165, 255, 0.02)),
+          var(--panel);
+      }
+      .card-content {
+        position: relative;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 24px 22px;
+        gap: 16px;
+        height: 100%;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .pill {
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--divider);
+        background: rgba(255, 255, 255, 0.05);
+        font-weight: 700;
+        letter-spacing: 2px;
+        font-size: 12px;
+      }
+      .date { color: var(--text-sub); font-size: 14px; }
+      .subhead { color: var(--text-sub); letter-spacing: 1px; font-size: 12px; }
+      .title { margin: 4px 0 2px; font-size: 24px; font-weight: 700; letter-spacing: 0.5px; }
+      .hero { font-size: 48px; font-weight: 800; color: var(--accent); letter-spacing: 1px; }
+      .hero-label { color: var(--text); font-size: 14px; letter-spacing: 3px; }
+      .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .metric {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--divider);
+        padding: 12px;
+        border-radius: 12px;
+      }
+      .metric-label { color: var(--text-sub); font-size: 12px; }
+      .metric-value { font-size: 20px; font-weight: 700; margin-top: 4px; }
+      .panel {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--divider);
+        border-radius: 14px;
+        padding: 14px;
+      }
+      .panel-title { font-size: 14px; color: var(--text); font-weight: 700; }
+      .panel-meta { font-size: 12px; color: var(--text-sub); }
+      .bars {
+        display: flex;
+        gap: 10px;
+        align-items: flex-end;
+        margin-top: 10px;
+      }
+      .bar {
+        width: 26px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--divider);
+        border-radius: 10px;
+        padding: 4px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+      }
+      .bar-fill {
+        width: 100%;
+        border-radius: 8px;
+        background: linear-gradient(180deg, var(--accent), var(--accent-2));
+      }
+      .bar-label { color: var(--text-sub); font-size: 10px; margin-top: 4px; text-align: center; }
+      .list { margin-top: 10px; border-top: 1px solid var(--divider); padding-top: 8px; display: grid; gap: 4px; }
+      .list-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text); }
+      .cta {
+        margin-top: auto;
+        background: linear-gradient(120deg, rgba(95, 243, 255, 0.08), rgba(58, 165, 255, 0.16));
+        border: 1px solid var(--divider);
+        border-radius: 12px;
+        padding: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .cta-title { font-weight: 700; }
+      .cta-chip {
+        background: var(--accent);
+        color: #04121c;
+        padding: 6px 10px;
+        border-radius: 10px;
+        font-weight: 800;
+        letter-spacing: 1px;
+      }
+      @media (max-width: 600px) {
+        body { padding: 16px; }
+        .controls { flex-direction: column; align-items: stretch; }
+        button { width: 100%; justify-content: center; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="controls">
+        <button id="regen">Generate trial workout</button>
+        <button id="download" class="secondary">Download PNG</button>
+        <button id="share" class="secondary">Share (if supported)</button>
+        <span class="status" id="status"></span>
+      </div>
+
+      <div class="card-shell" id="card">
+        <div class="card-bg"></div>
+        <div class="card-content">
+          <div class="row">
+            <div class="pill">VPULZ</div>
+            <div class="date" data-date></div>
+          </div>
+          <div>
+            <div class="subhead">Workout complete</div>
+            <div class="title" data-title>Push Day / Hypertrophy</div>
+            <div class="hero" data-hero>14,580 KG</div>
+            <div class="hero-label">TOTAL VOLUME</div>
+          </div>
+
+          <div class="metrics">
+            <div class="metric">
+              <div class="metric-label">Duration</div>
+              <div class="metric-value" data-duration>72 min</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">PRs</div>
+              <div class="metric-value" data-prs>4</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Intensity</div>
+              <div class="metric-value" data-intensity>94%</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="row">
+              <div class="panel-title">Volume by exercise</div>
+              <div class="panel-meta">Scaled preview</div>
+            </div>
+            <div class="bars" data-bars></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">Top movers</div>
+            <div class="list" data-list></div>
+          </div>
+
+          <div class="cta">
+            <div>
+              <div class="cta-title">Share your session</div>
+              <div style="color: var(--text-sub); font-size: 12px;">PNG export, social-ready</div>
+            </div>
+            <div class="cta-chip">SHARE</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://unpkg.com/html-to-image@1.11.11/dist/html-to-image.js"></script>
+    <script>
+      const statusEl = document.getElementById('status');
+      const barsEl = document.querySelector('[data-bars]');
+      const listEl = document.querySelector('[data-list]');
+      const cardEl = document.getElementById('card');
+
+      function createLcg(seed = 42) {
+        let state = seed % 2147483647;
+        if (state <= 0) state += 2147483646;
+        return () => {
+          state = (state * 48271) % 2147483647;
+          return (state - 1) / 2147483646;
+        };
+      }
+
+      const EXERCISES = [
+        'Bench Press',
+        'Incline DB Press',
+        'Overhead Press',
+        'Dips',
+        'Cable Fly',
+        'Lateral Raise',
+        'Push Ups',
+        'Tricep Pushdown',
+        'Close-Grip Bench',
+        'Machine Chest Press',
+      ];
+
+      function createSampleWorkout(seed = Date.now()) {
+        const rand = createLcg(seed);
+        const date = new Date();
+        const durationMinutes = 60 + Math.round(rand() * 45);
+        const prsCount = Math.round(rand() * 4);
+        const intensityScore = Math.min(100, 72 + Math.round(rand() * 22));
+        const slices = EXERCISES.slice(0, 6 + Math.round(rand() * 3)).map(name => ({
+          name,
+          volumeKg: 1800 + Math.round(rand() * 3200),
+        }));
+        const totalVolumeKg = slices.reduce((sum, s) => sum + s.volumeKg, 0);
+        return {
+          date,
+          durationMinutes,
+          prsCount,
+          intensityScore,
+          totalVolumeKg,
+          volumeByExercise: slices,
+        };
+      }
+
+      function renderCard(data) {
+        const maxVolume = Math.max(...data.volumeByExercise.map(s => s.volumeKg), 1);
+        document.querySelector('[data-date]').textContent = data.date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        document.querySelector('[data-title]').textContent = 'Push Day / Hypertrophy';
+        document.querySelector('[data-hero]').textContent = `${data.totalVolumeKg.toLocaleString('en-US')} KG`;
+        document.querySelector('[data-duration]').textContent = `${data.durationMinutes} min`;
+        document.querySelector('[data-prs]').textContent = `${data.prsCount}`;
+        document.querySelector('[data-intensity]').textContent = `${data.intensityScore}%`;
+
+        barsEl.innerHTML = '';
+        data.volumeByExercise.forEach(slice => {
+          const bar = document.createElement('div');
+          bar.className = 'bar';
+          const fill = document.createElement('div');
+          fill.className = 'bar-fill';
+          fill.style.height = `${Math.max(10, (slice.volumeKg / maxVolume) * 120)}px`;
+          const label = document.createElement('div');
+          label.className = 'bar-label';
+          label.textContent = slice.name;
+          bar.appendChild(fill);
+          const wrapper = document.createElement('div');
+          wrapper.style.display = 'flex';
+          wrapper.style.flexDirection = 'column';
+          wrapper.style.alignItems = 'center';
+          wrapper.appendChild(bar);
+          wrapper.appendChild(label);
+          barsEl.appendChild(wrapper);
+        });
+
+        listEl.innerHTML = '';
+        data.volumeByExercise
+          .slice()
+          .sort((a, b) => b.volumeKg - a.volumeKg)
+          .slice(0, 4)
+          .forEach(slice => {
+            const row = document.createElement('div');
+            row.className = 'list-row';
+            row.innerHTML = `<span>${slice.name}</span><span>${slice.volumeKg.toLocaleString('en-US')} kg</span>`;
+            listEl.appendChild(row);
+          });
+      }
+
+      async function exportPng() {
+        statusEl.textContent = 'Rendering…';
+        try {
+          const dataUrl = await htmlToImage.toPng(cardEl, { pixelRatio: 3 });
+          const link = document.createElement('a');
+          link.href = dataUrl;
+          link.download = 'vpulz-share-card.png';
+          link.click();
+          statusEl.textContent = 'PNG downloaded.';
+        } catch (err) {
+          statusEl.textContent = 'Failed to render PNG.';
+          console.error(err);
+        }
+      }
+
+      async function sharePng() {
+        if (!navigator.canShare || !navigator.share) {
+          statusEl.textContent = 'Share API not available. Downloading instead.';
+          await exportPng();
+          return;
+        }
+        statusEl.textContent = 'Rendering for share…';
+        try {
+          const blob = await htmlToImage.toBlob(cardEl, { pixelRatio: 3 });
+          if (!blob) throw new Error('No blob generated');
+          const file = new File([blob], 'vpulz-share-card.png', { type: 'image/png' });
+          await navigator.share({ files: [file], title: 'Vpulz workout summary' });
+          statusEl.textContent = 'Shared successfully.';
+        } catch (err) {
+          statusEl.textContent = 'Share canceled or failed.';
+          console.error(err);
+        }
+      }
+
+      document.getElementById('regen').addEventListener('click', () => {
+        const workout = createSampleWorkout();
+        renderCard(workout);
+        statusEl.textContent = 'Trial workout generated.';
+      });
+      document.getElementById('download').addEventListener('click', exportPng);
+      document.getElementById('share').addEventListener('click', sharePng);
+
+      // Initial render
+      renderCard(createSampleWorkout());
+      statusEl.textContent = 'Ready. Generate or share the card.';
+    </script>
+  </body>
+</html>
