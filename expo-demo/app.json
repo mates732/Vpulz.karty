@@ -2,7 +2,6 @@
   "expo": {
     "name": "Vpulz Expo Demo",
     "slug": "vpulz-expo-demo",
-    "entryPoint": "./App.js",
     "platforms": [
       "ios",
       "android"
@@ -15,7 +14,17 @@
       "enabled": true
     },
     "ios": {
-      "bundleIdentifier": "com.yourcompany.vpulz"
+      "bundleIdentifier": "com.yourcompany.vpulz",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "Allow this app to access your photo library to save workout images.",
+        "NSPhotoLibraryAddUsageDescription": "Allow this app to add photos to your library when saving workout images."
+      }
+    },
+    "plugins": [
+      "expo-font"
+    ],
+    "android": {
+      "package": "com.yourcompany.vpulz"
     }
   }
 }

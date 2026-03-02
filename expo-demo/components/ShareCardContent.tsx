@@ -51,6 +51,22 @@ function badgeTier(prev: number, curr: number) {
   return '';
 }
 
+const BADGE_TIERS = ['gold', 'silver', 'bronze', 'new', 'ghost'] as const;
+type BadgeTierLiteral = (typeof BADGE_TIERS)[number];
+type BadgeStyleKey = `badge_${BadgeTierLiteral}`;
+type BadgeTextStyleKey = `badgeText_${BadgeTierLiteral}`;
+
+const isBadgeTier = (value: string): value is BadgeTierLiteral =>
+	BADGE_TIERS.includes(value as BadgeTierLiteral);
+
+const resolveBadgeKeys = (tier?: string | null): { badge: BadgeStyleKey; text: BadgeTextStyleKey } => {
+	const normalized: BadgeTierLiteral = tier && isBadgeTier(tier) ? tier : 'ghost';
+	return {
+		badge: `badge_${normalized}` as BadgeStyleKey,
+		text: `badgeText_${normalized}` as BadgeTextStyleKey,
+	};
+};
+
 export default function ShareCardContent({ data, session, history }: ShareCardContentProps) {
   const slices = useMemo(() => distributeVolume(data), [data]);
   const maxVolume = Math.max(1, ...slices.map(v => v.volumeKg));
@@ -213,11 +229,14 @@ export default function ShareCardContent({ data, session, history }: ShareCardCo
                     </View>
                     <View style={{ alignItems: 'flex-end' }}>
                       <Text style={styles.exerciseWeight}>{maxW} kg</Text>
-                      {pr ? (
-                        <View style={[styles.badge, styles[`badge_${pr.tier || 'ghost'}` as const]]}>
-                          <Text style={styles[`badgeText_${pr.tier || 'ghost'}` as const]}>{pr.tier ? pr.tier.toUpperCase() : 'PREV'}</Text>
-                        </View>
-                      ) : null}
+                      {pr ? (() => {
+                        const { badge, text } = resolveBadgeKeys(pr.tier);
+                        return (
+                          <View style={[styles.badge, styles[badge]]}>
+                            <Text style={styles[text]}>{pr.tier ? pr.tier.toUpperCase() : 'PREV'}</Text>
+                          </View>
+                        );
+                      })() : null}
                     </View>
                   </View>
                 );
