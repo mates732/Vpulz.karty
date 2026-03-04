@@ -5,3 +5,4 @@ export * from './services/ImageCaptureService';
 export * from './services/SocialShareHandler';
 export * from './types/workout';
 export * from './types/sampleData';
+export * from './cardGenerator';

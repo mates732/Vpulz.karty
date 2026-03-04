@@ -30,4 +30,12 @@ export interface PostWorkoutData {
   muscleDistribution?: MuscleDistribution;
 
   performanceScore?: number;
+
+  cardBackgroundImage?: any;
+  sessionLabel?: string;
+  topSetExercise?: string;
+  topSetWeightKg?: number;
+  topSetReps?: number;
+  highlightedMuscle?: string;
+  highlightedMuscleIntensity?: number;
 }

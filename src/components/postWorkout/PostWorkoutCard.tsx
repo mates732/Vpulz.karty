@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { View, StyleSheet, Pressable, Text, Alert } from "react-native";
+import { View, StyleSheet, Pressable, Text, Alert, ImageBackground } from "react-native";
 import ViewShot from "react-native-view-shot";
 import { PostWorkoutData } from "./types";
 import VolumeComparisonCard from "./VolumeComparisonCard";
@@ -82,7 +82,20 @@ function PostWorkoutCardComponent({ data }: PostWorkoutCardProps) {
           quality: 0.95,
         }}
       >
-        <View style={styles.cardContent}>{renderCard()}</View>
+        {data.cardBackgroundImage ? (
+          <ImageBackground
+            source={data.cardBackgroundImage}
+            style={styles.backgroundImage}
+            imageStyle={styles.backgroundImageStyle}
+            resizeMode="cover"
+          >
+            <View style={styles.backgroundOverlay}>
+              <View style={styles.cardContent}>{renderCard()}</View>
+            </View>
+          </ImageBackground>
+        ) : (
+          <View style={styles.cardContent}>{renderCard()}</View>
+        )}
       </ViewShot>
 
       <Pressable
@@ -114,6 +127,19 @@ const styles = StyleSheet.create({
   cardContent: {
     flex: 1,
     justifyContent: "space-between",
+  },
+  backgroundImage: {
+    flex: 1,
+  },
+  backgroundImageStyle: {
+    borderRadius: 24,
+    opacity: 0.35,
+  },
+  backgroundOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(5, 8, 16, 0.76)",
+    borderRadius: 24,
+    padding: 4,
   },
   exportButton: {
     backgroundColor: "#6AF3FF",

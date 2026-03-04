@@ -12,7 +12,8 @@
     "start:expo": "cd expo-demo && npx expo start -c",
     "dev:autostart": "node scripts/dev-start.js",
     "stop-server": "npx kill-port 3000",
-    "sandbox:satori": "npx ts-node --transpile-only training-ground/runSatoriSandbox.ts"
+    "sandbox:satori": "npx ts-node --transpile-only training-ground/runSatoriSandbox.ts",
+    "demo:first-set": "npx ts-node --transpile-only training-ground/demoFirstCardSet.ts"
   },
   "peerDependencies": {
     "react": ">=18.0.0",
