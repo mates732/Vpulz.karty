@@ -1,0 +1,51 @@
+import type { WorkoutSummaryData } from '../core/types';
+
+export const densityCardData: WorkoutSummaryData = {
+  workoutName: 'Express Full Body',
+  date: '2026-02-27',
+  durationMinutes: 43,
+  totalVolume: 10420,
+  totalSets: 24,
+  exercisesCount: 10,
+  muscleLoads: [
+    { muscle: 'legs', volume: 2210 },
+    { muscle: 'back', volume: 1970 },
+    { muscle: 'chest', volume: 1830 },
+    { muscle: 'glutes', volume: 1190 },
+    { muscle: 'shoulders', volume: 980 },
+    { muscle: 'triceps', volume: 820 },
+    { muscle: 'biceps', volume: 720 },
+    { muscle: 'core', volume: 460 },
+    { muscle: 'calves', volume: 240 },
+  ],
+  prs: [
+    {
+      exerciseName: 'Trap Bar Deadlift',
+      oldWeight: 145,
+      newWeight: 150,
+    },
+  ],
+  last4Volumes: [9300, 9650, 9880, 10010],
+
+  totalReps: 196,
+  topSetExercise: 'Trap Bar Deadlift',
+  topSetWeight: 150,
+  muscleGroup: 'Full Body',
+  workoutType: 'Express',
+  caloriesEstimated: 480,
+  streakDays: 12,
+  avgRestTime: 60,
+  intensityScore: 9.2,
+  exerciseList: [
+    { name: 'Trap Bar Deadlift', topWeight: 150, unit: 'kg' },
+    { name: 'Pull-Ups', topWeight: 0, unit: 'BW' },
+    { name: 'DB Bench Press', topWeight: 36, unit: 'kg' },
+    { name: 'Goblet Squat', topWeight: 32, unit: 'kg' },
+    { name: 'DB Row', topWeight: 40, unit: 'kg' },
+    { name: 'Push-Ups', topWeight: 0, unit: 'BW' },
+    { name: 'Plank', topWeight: 0, unit: 'BW' },
+    { name: 'Farmer Walk', topWeight: 50, unit: 'kg' },
+    { name: 'Kettlebell Swing', topWeight: 24, unit: 'kg' },
+    { name: 'Battle Rope', topWeight: 0, unit: 'BW' },
+  ],
+};

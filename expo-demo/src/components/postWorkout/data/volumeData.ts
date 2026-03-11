@@ -1,0 +1,50 @@
+import type { WorkoutSummaryData } from '../core/types';
+
+export const volumeCardData: WorkoutSummaryData = {
+  workoutName: 'Heavy Pull Session',
+  date: '2026-03-01',
+  durationMinutes: 74,
+  totalVolume: 13840,
+  totalSets: 29,
+  exercisesCount: 9,
+  muscleLoads: [
+    { muscle: 'back', volume: 4920 },
+    { muscle: 'biceps', volume: 2210 },
+    { muscle: 'shoulders', volume: 1380 },
+    { muscle: 'core', volume: 710 },
+    { muscle: 'chest', volume: 620 },
+    { muscle: 'triceps', volume: 560 },
+    { muscle: 'legs', volume: 2100 },
+    { muscle: 'glutes', volume: 980 },
+    { muscle: 'calves', volume: 360 },
+  ],
+  prs: [
+    {
+      exerciseName: 'Barbell Row',
+      oldWeight: 90,
+      newWeight: 95,
+    },
+  ],
+  last4Volumes: [11850, 12140, 12620, 13010],
+
+  totalReps: 188,
+  topSetExercise: 'Barbell Row',
+  topSetWeight: 95,
+  muscleGroup: 'Pull',
+  workoutType: 'Hypertrophy',
+  caloriesEstimated: 640,
+  streakDays: 9,
+  avgRestTime: 90,
+  intensityScore: 8.1,
+  exerciseList: [
+    { name: 'Deadlift', topWeight: 150, unit: 'kg' },
+    { name: 'Barbell Row', topWeight: 95, unit: 'kg' },
+    { name: 'Lat Pulldown', topWeight: 72, unit: 'kg' },
+    { name: 'Seated Cable Row', topWeight: 65, unit: 'kg' },
+    { name: 'Face Pull', topWeight: 22, unit: 'kg' },
+    { name: 'Barbell Curl', topWeight: 40, unit: 'kg' },
+    { name: 'Hammer Curl', topWeight: 18, unit: 'kg' },
+    { name: 'Rear Delt Fly', topWeight: 10, unit: 'kg' },
+    { name: 'Shrugs', topWeight: 80, unit: 'kg' },
+  ],
+};

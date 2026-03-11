@@ -1,0 +1,50 @@
+import type { WorkoutSummaryData } from '../core/types';
+
+export const trendCardData: WorkoutSummaryData = {
+  workoutName: 'Progressive Overload Block',
+  date: '2026-03-03',
+  durationMinutes: 70,
+  totalVolume: 14680,
+  totalSets: 30,
+  exercisesCount: 9,
+  muscleLoads: [
+    { muscle: 'chest', volume: 3840 },
+    { muscle: 'back', volume: 3270 },
+    { muscle: 'legs', volume: 2420 },
+    { muscle: 'shoulders', volume: 1520 },
+    { muscle: 'triceps', volume: 1220 },
+    { muscle: 'biceps', volume: 980 },
+    { muscle: 'glutes', volume: 870 },
+    { muscle: 'core', volume: 410 },
+    { muscle: 'calves', volume: 150 },
+  ],
+  prs: [
+    {
+      exerciseName: 'Flat Bench Press',
+      oldWeight: 100,
+      newWeight: 102.5,
+    },
+  ],
+  last4Volumes: [11820, 12460, 13110, 13980],
+
+  totalReps: 176,
+  topSetExercise: 'Flat Bench Press',
+  topSetWeight: 102.5,
+  muscleGroup: 'Push/Pull',
+  workoutType: 'Progressive',
+  caloriesEstimated: 620,
+  streakDays: 14,
+  avgRestTime: 85,
+  intensityScore: 8.4,
+  exerciseList: [
+    { name: 'Flat Bench Press', topWeight: 102.5, unit: 'kg' },
+    { name: 'Barbell Row', topWeight: 90, unit: 'kg' },
+    { name: 'Incline DB Press', topWeight: 38, unit: 'kg' },
+    { name: 'Lat Pulldown', topWeight: 68, unit: 'kg' },
+    { name: 'Overhead Press', topWeight: 60, unit: 'kg' },
+    { name: 'Cable Fly', topWeight: 16, unit: 'kg' },
+    { name: 'Tricep Dip', topWeight: 0, unit: 'BW+20kg' },
+    { name: 'Barbell Curl', topWeight: 38, unit: 'kg' },
+    { name: 'Face Pull', topWeight: 20, unit: 'kg' },
+  ],
+};

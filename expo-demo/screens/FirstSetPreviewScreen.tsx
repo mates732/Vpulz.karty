@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import PostWorkoutCardAdapter from '../components/PostWorkoutCardAdapter';
+import PostWorkoutCard from '../components/PostWorkoutCard';
 import type { PostWorkoutData } from '../../src/components/postWorkout';
 import { generateFirstCardSet } from '../../src/cardGenerator';
 
@@ -9,28 +9,29 @@ const placeholderCardPhoto = require('../assets/unnamed.jpg');
 function toPostWorkoutCards(): PostWorkoutData[] {
   const generated = generateFirstCardSet();
   const card = generated.cards[0];
-  if (!card || card.payload.kind !== 'session-summary') return [];
-  const avgWeight = Math.round(card.payload.totalVolumeKg / Math.max(card.payload.totalSets, 1));
-  const topSet = card.payload.topSet;
-  // Motivy: světlý, fialový, zelený
+  if (!card || card.payload.kind !== 'overview') return [];
+  const payload = card.payload;
+  const avgWeight = Math.round(payload.totalVolumeKg / Math.max(payload.totalSets, 1));
+  const topSet = payload.topSet;
+  // Use available placeholder until branded assets are added
   const backgrounds = [
-    require('../assets/vpulz_card_light.jpg'),
-    require('../assets/vpulz_card_purple.jpg'),
-    require('../assets/vpulz_card_green.jpg'),
+    placeholderCardPhoto,
+    placeholderCardPhoto,
+    placeholderCardPhoto,
   ];
   return backgrounds.map((bg, i) => ({
     type: 'session-summary',
-    workoutName: card.payload.workoutName,
+    workoutName: payload.workoutName,
     date: new Date().toISOString().slice(0, 10),
-    duration: card.payload.durationMinutes,
-    totalVolume: card.payload.totalVolumeKg,
-    totalSets: card.payload.totalSets,
+    duration: payload.durationMinutes,
+    totalVolume: payload.totalVolumeKg,
+    totalSets: payload.totalSets,
     avgWeight,
-    sessionLabel: card.payload.sessionLabel,
+    sessionLabel: payload.sessionLabel,
     topSetExercise: topSet?.exerciseName,
     topSetWeightKg: topSet?.weightKg,
     topSetReps: topSet?.reps,
-    highlightedMuscle: card.payload.highlightedBody.primaryMuscle,
+    highlightedMuscle: payload.highlightedBody.primaryMuscle,
     highlightedMuscleIntensity: 0.86,
     cardBackgroundImage: bg,
   }));
@@ -47,7 +48,7 @@ export default function FirstSetPreviewScreen() {
       {cards.map((cardData, index) => (
         <View key={`preview-card-${index}`} style={styles.cardWrapper}>
           <Text style={styles.cardLabel}>Card {index + 1}: {cardData.type}</Text>
-          <PostWorkoutCardAdapter data={cardData} cardIndex={index} />
+          <PostWorkoutCard data={cardData} cardIndex={index} />
         </View>
       ))}
     </ScrollView>

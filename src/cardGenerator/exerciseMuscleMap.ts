@@ -8,7 +8,7 @@ const DEFAULT_MUSCLE_WEIGHTS: Partial<Record<MuscleKey, number>> = {
 export const EXERCISE_MUSCLE_MAP: ExerciseMuscleMap = {
   squat: { quads: 0.45, glutes: 0.3, hamstrings: 0.2, abs: 0.05 },
   "front squat": { quads: 0.55, glutes: 0.2, abs: 0.15, hamstrings: 0.1 },
-  deadlift: { hamstrings: 0.3, glutes: 0.25, upper-back: 0.2, lats: 0.15, traps: 0.1 },
+  deadlift: { hamstrings: 0.3, glutes: 0.25, "upper-back": 0.2, lats: 0.15, traps: 0.1 },
   "romanian deadlift": { hamstrings: 0.55, glutes: 0.35, "upper-back": 0.1 },
   "bench press": { chest: 0.6, triceps: 0.25, "front-delts": 0.15 },
   "incline bench press": { "upper-chest": 0.45, chest: 0.25, triceps: 0.2, "front-delts": 0.1 },

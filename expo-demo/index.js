@@ -1,5 +1,5 @@
 import { registerRootComponent } from 'expo';
-import FirstSetPreviewScreen from './screens/FirstSetPreviewScreen';
+import App from './App';
 
 // Register the root component so Expo Go can bootstrap the app entry named "main".
-registerRootComponent(FirstSetPreviewScreen);
+registerRootComponent(App);

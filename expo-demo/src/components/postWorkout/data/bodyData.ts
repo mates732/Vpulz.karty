@@ -1,0 +1,42 @@
+import type { WorkoutSummaryData } from '../core/types';
+
+export const bodyCardData: WorkoutSummaryData = {
+  workoutName: 'Leg Dominant Day',
+  date: '2026-02-28',
+  durationMinutes: 72,
+  totalVolume: 13210,
+  totalSets: 31,
+  exercisesCount: 7,
+  muscleLoads: [
+    { muscle: 'legs', volume: 5280 },
+    { muscle: 'glutes', volume: 3120 },
+    { muscle: 'calves', volume: 940 },
+    { muscle: 'core', volume: 620 },
+    { muscle: 'back', volume: 980 },
+    { muscle: 'chest', volume: 820 },
+    { muscle: 'triceps', volume: 540 },
+    { muscle: 'biceps', volume: 510 },
+    { muscle: 'shoulders', volume: 400 },
+  ],
+  prs: [],
+  last4Volumes: [10980, 11400, 11960, 12210],
+
+  totalReps: 204,
+  topSetExercise: 'Barbell Squat',
+  topSetWeight: 130,
+  muscleGroup: 'Legs',
+  workoutType: 'Hypertrophy',
+  caloriesEstimated: 710,
+  streakDays: 10,
+  avgRestTime: 120,
+  intensityScore: 7.9,
+  exerciseList: [
+    { name: 'Barbell Squat', topWeight: 130, unit: 'kg' },
+    { name: 'Romanian Deadlift', topWeight: 110, unit: 'kg' },
+    { name: 'Leg Press', topWeight: 220, unit: 'kg' },
+    { name: 'Walking Lunge', topWeight: 30, unit: 'kg' },
+    { name: 'Leg Curl', topWeight: 55, unit: 'kg' },
+    { name: 'Calf Raise', topWeight: 80, unit: 'kg' },
+    { name: 'Ab Rollout', topWeight: 0, unit: 'BW' },
+  ],
+};

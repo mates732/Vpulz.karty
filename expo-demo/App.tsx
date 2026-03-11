@@ -1,19 +1,21 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
-// ❌ LEGACY SYSTEM (Commented out - Old random 6-card system)
-// import PostWorkoutCardRenderer from './components/PostWorkoutCards/PostWorkoutCardRenderer';
-// import { mapSessionToCardData } from './components/PostWorkoutCards/cardDataMapper';
-
-// ✅ NEW MODULAR CARD SYSTEM (components/postWorkout)
-import { PostWorkoutCard } from './components/postWorkout';
-import type { PostWorkoutData } from './components/postWorkout';
-import { mapSessionToPostWorkoutCards } from './components/PostWorkoutCards/newCardDataMapper';
+// PostWorkoutCarousel removed to show only the four custom cards
+import SessionSummaryCardBlue, { type SessionSummaryData } from '../src/cardTemplateBlue';
+import SessionSummaryCardGreen from '../src/cardTemplateGreen';
+import SessionSummaryCardPurple from '../src/cardTemplatePurple';
+import SessionSummaryCardBlack from '../src/cardTemplateBlack';
+// Removed unused imports tied to the carousel path
 
 import ExerciseBlock, { ExerciseInput as ExInput, SetInput as SInput } from './components/ExerciseBlock';
-import { Dimensions, FlatList, Platform } from 'react-native';
+import { Platform } from 'react-native';
 import {
 	ActivityIndicator,
 	Alert,
+	Dimensions,
+	FlatList,
+	type NativeScrollEvent,
+	type NativeSyntheticEvent,
 	Pressable,
 	ScrollView,
 	Share,
@@ -82,6 +84,17 @@ const icon = (name: FeatherIconName, size = 16, color = COLORS.accent) => (
 	<Feather name={name} size={size} color={color} />
 );
 
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+
+type CardComponent = React.ComponentType<{ data: SessionSummaryData }>;
+
+const CARD_COMPONENTS: Array<{ key: string; Component: CardComponent }> = [
+	{ key: 'blue', Component: SessionSummaryCardBlue },
+	{ key: 'green', Component: SessionSummaryCardGreen },
+	{ key: 'purple', Component: SessionSummaryCardPurple },
+	{ key: 'black', Component: SessionSummaryCardBlack },
+];
+
 export default function App() {
 	const [stage, setStage] = useState<Stage>('track');
 	const [exercises, setExercises] = useState<ExInput[]>(EXERCISES);
@@ -92,17 +105,31 @@ export default function App() {
 	const [session, setSession] = useState<SessionResult | null>(null);
 	const [shareSheetOpen, setShareSheetOpen] = useState(false);
 	const [exporting, setExporting] = useState(false);
-	const [cardReady, setCardReady] = useState(true);
+	const [cardReady] = useState(true);
+	const [carouselIndex, setCarouselIndex] = useState(1);
+	const carouselRef = useRef<FlatList<{ key: string; Component: CardComponent; loopKey: string }> | null>(null);
 	const cardRefs = useRef<Array<View | null>>([]);
-	const cardListRef = useRef<FlatList<PostWorkoutData> | null>(null); // ✅ Updated for new system
 	const isExpoGo = Constants.appOwnership === 'expo';
 	const isExpoGoAndroid = isExpoGo && Platform.OS === 'android';
 
-	// ✅ NEW: Convert session to array of modular PostWorkoutData cards
-	const cardData = useMemo(() => {
-		if (!session) return [];
-		console.log('[App] Generating NEW modular cards for session:', session.dateLabel);
-		return mapSessionToPostWorkoutCards(session);
+	const sessionSummaryData = useMemo<SessionSummaryData | null>(() => {
+		if (!session) return null;
+		const topExercise = session.exercises.reduce<ProcessedExercise | undefined>((best, ex) =>
+			ex.stats.maxWeight > (best?.stats.maxWeight ?? 0) ? ex : best,
+			undefined,
+		);
+		const prHit = session.exercises.find((ex) => ex.pr.improved);
+		return {
+			durationMinutes: Math.max(1, Math.round(session.durationSec / 60)),
+			totalVolume: Math.round(session.totalVolume),
+			totalSets: session.totalSets,
+			exercisesCount: session.exercises.length,
+			topSetExercise: topExercise?.name ?? 'Top Set',
+			topSetWeight: topExercise?.stats.maxWeight ?? 0,
+			prExercise: prHit?.name,
+			oldWeight: prHit?.pr.previous,
+			newWeight: prHit?.pr.current,
+		};
 	}, [session]);
 
 	useEffect(() => {
@@ -120,6 +147,24 @@ export default function App() {
 		day: 'numeric',
 		year: 'numeric',
 	}), []);
+
+	const loopedCards = useMemo(() => {
+		const baseCards = CARD_COMPONENTS;
+		const first = baseCards[0];
+		const last = baseCards[baseCards.length - 1];
+		return [last, ...baseCards, first].map((card, idx) => ({
+			...card,
+			loopKey: `${card.key}-${idx}`,
+		}));
+	}, []);
+
+	useEffect(() => {
+		if (stage !== 'summary') return;
+		setCarouselIndex(1);
+		requestAnimationFrame(() => {
+			carouselRef.current?.scrollToIndex({ index: 1, animated: false });
+		});
+	}, [stage, sessionSummaryData]);
 
 	const formatClock = (totalSeconds: number) => {
 		const hrs = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
@@ -277,8 +322,6 @@ export default function App() {
 		setStage('summary');
 	};
 
-	const cards = useMemo(() => buildCards(session), [session]);
-
 	const showExpoGoMediaWarning = () => {
 		Alert.alert(
 			'Use a dev build to save',
@@ -298,21 +341,20 @@ export default function App() {
 		try {
 			if (mode === 'save' && isExpoGoAndroid) {
 				showExpoGoMediaWarning();
-				setExporting(false);
 				return;
 			}
 
 			// Wait for layout settlement before capture
 			await new Promise(res => setTimeout(res, 300));
 
-			const ref = cardRefs.current[cardIndex];
+			const ref = cardRefs.current[carouselIndex];
 			if (!ref) {
-				const errorMsg = `Card ref not found at index ${cardIndex}. Available refs: ${cardRefs.current.length}`;
+				const errorMsg = `Card ref not found at index ${carouselIndex}. Available refs: ${cardRefs.current.length}`;
 				console.error('[Export Error]', errorMsg);
 				throw new Error(errorMsg);
 			}
 
-			console.log(`[Export] Capturing card ${cardIndex} of ${cardItems.length}`);
+			console.log('[Export] Capturing card from active carousel slide');
 
 			// High-res export (1080x1080)
 			const uri = await captureRef(ref, {
@@ -372,7 +414,6 @@ export default function App() {
 				[{ text: 'OK' }]
 			);
 		} finally {
-			// **CRITICAL: Re-enable buttons only after all async operations complete**
 			setExporting(false);
 			setShareSheetOpen(false);
 		}
@@ -418,26 +459,8 @@ export default function App() {
 	);
 
 
-	const [cardIndex, setCardIndex] = useState(0);
-	
-	// ✅ NEW: Use actual card data array instead of hardcoded indices
-	const cardItems = cardData; // Array of PostWorkoutData objects
-	
-	const screenWidth = Dimensions.get('window').width;
-	const cardSize = Math.round(screenWidth * 0.9);
-	const cardSpacing = 16;
-	const snapInterval = cardSize + cardSpacing;
-
-	useEffect(() => {
-		// Reinitialize refs array when card items change
-		cardRefs.current = new Array(cardItems.length).fill(null);
-		setCardReady(false);
-		// Allow time for card to render before enabling export
-		const timer = setTimeout(() => setCardReady(true), 500);
-		return () => clearTimeout(timer);
-	}, [cardIndex, session, cardItems.length]);
-	
 	const renderSummary = () => (
+		console.log('POST WORKOUT SCREEN ACTIVE'),
 		<ScrollView style={styles.screen} contentContainerStyle={{ paddingBottom: 24, alignItems: 'center' }}>
 			<View style={styles.summaryHeader}>
 				<View>
@@ -448,57 +471,67 @@ export default function App() {
 					<Text style={styles.secondaryText}>New workout</Text>
 				</Pressable>
 			</View>
-			{session && (
-				<>
-					{/* Swipeable Cards - NEW MODULAR SYSTEM */}
-					<View style={{ height: cardSize + 16, marginVertical: 12 }}>
+
+			{sessionSummaryData && (
+				<View style={styles.carouselWrap}>
 					<FlatList
-						ref={cardListRef}
-						data={cardItems}
+						ref={carouselRef}
+						data={loopedCards}
 						horizontal
-						showsHorizontalScrollIndicator={false}
-						snapToInterval={snapInterval}
+						pagingEnabled
 						decelerationRate="fast"
-						snapToAlignment="start"
-						initialNumToRender={cardItems.length}
-						maxToRenderPerBatch={cardItems.length}
-					windowSize={Math.max(1, cardItems.length)}
-						removeClippedSubviews={false}
-						keyExtractor={(item, index) => `${item.type}-${index}`}
-						contentContainerStyle={{
-							paddingHorizontal: (screenWidth - cardSize) / 2,
-							paddingVertical: 8,
+						showsHorizontalScrollIndicator={false}
+						initialScrollIndex={1}
+						keyExtractor={(item) => item.loopKey}
+						getItemLayout={(_, index) => ({
+							length: SCREEN_WIDTH,
+							offset: SCREEN_WIDTH * index,
+							index,
+						})}
+						onScrollToIndexFailed={() => {
+							carouselRef.current?.scrollToOffset({ offset: SCREEN_WIDTH, animated: false });
 						}}
-						renderItem={({ item, index }) => (
-							<View 
-								style={{ 
-								width: cardSize, 
-								height: cardSize,
-								marginRight: index === cardItems.length - 1 ? 0 : cardSpacing,
-								backgroundColor: '#0F1115',
-								borderRadius: 28,
-								shadowColor: '#000',
-								shadowOffset: { width: 0, height: 8 },
-								shadowOpacity: 0.3,
-								shadowRadius: 16,
-								elevation: 10,
-							}}
-								ref={(node) => { cardRefs.current[index] = node; }}
-							>
-							{/* ✅ NEW MODULAR CARD SYSTEM */}
-							<PostWorkoutCard data={item} />
-							</View>
-						)}
-						onMomentumScrollEnd={(event) => {
-							const nextIndex = Math.round(event.nativeEvent.contentOffset.x / snapInterval);
-							if (nextIndex !== cardIndex) {
-								setCardReady(false);
-								setCardIndex(nextIndex);
+						onMomentumScrollEnd={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
+							const nextIndex = Math.round(event.nativeEvent.contentOffset.x / SCREEN_WIDTH);
+							const realCount = CARD_COMPONENTS.length;
+							const maxLoopIndex = realCount + 1;
+
+							if (nextIndex <= 0) {
+								carouselRef.current?.scrollToIndex({ index: realCount, animated: false });
+								setCarouselIndex(realCount);
+								return;
 							}
+
+							if (nextIndex >= maxLoopIndex) {
+								carouselRef.current?.scrollToIndex({ index: 1, animated: false });
+								setCarouselIndex(1);
+								return;
+							}
+
+							setCarouselIndex(nextIndex);
+						}}
+						renderItem={({ item, index }) => {
+							const Card = item.Component;
+							return (
+								<View
+									ref={(el) => {
+										cardRefs.current[index] = el;
+									}}
+									collapsable={false}
+									style={styles.carouselPage}
+								>
+									<Card data={sessionSummaryData} />
+								</View>
+							);
 						}}
 					/>
+					<View style={styles.carouselDots}>
+						{CARD_COMPONENTS.map((card, idx) => {
+							const active = (carouselIndex - 1 + CARD_COMPONENTS.length) % CARD_COMPONENTS.length === idx;
+							return <View key={card.key} style={[styles.dot, active && styles.dotActive]} />;
+						})}
 					</View>
-				</>
+				</View>
 			)}
 
 			{/* Export/Share Button */}
@@ -580,104 +613,6 @@ const Header = ({ dateLabel, timer }: { dateLabel: string; timer: string }) => (
 	</View>
 );
 
-const buildCards = (session: SessionResult | null) => {
-	if (!session) return [] as Array<{ title: string; content: React.ReactNode }>;
-	const squat = session.exercises.find(e => e.name.toLowerCase().includes('squat'));
-	const bench = session.exercises.find(e => e.name.toLowerCase().includes('bench'));
-
-	const volumeDelta = session.prevVolume ? ((session.totalVolume - session.prevVolume) / Math.max(session.prevVolume, 1)) * 100 : 0;
-
-	return [
-		{
-			title: 'Session Overview',
-			content: (
-				<View style={{ gap: 6 }}>
-					<Row label="Workout Duration" value={formatReadable(session.durationSec)} icon={icon('clock')} />
-					<Row label="Sets Completed" value={`${session.totalSets}`} icon={icon('activity')} />
-					<Row label="Date" value={session.dateLabel} icon={icon('star')} />
-				</View>
-			),
-		},
-		{
-			title: 'Total Volume',
-			content: (
-				<View style={{ gap: 10 }}>
-					<Text style={styles.bigNumber}>{Math.round(session.totalVolume)} kg</Text>
-					<View style={styles.progressBar}>
-						<View style={[styles.progressFill, { width: `${Math.min(100, Math.abs(volumeDelta) + 10)}%` }]} />
-					</View>
-					<Text style={styles.mutedText}>vs last session {volumeDelta >= 0 ? '+' : ''}{volumeDelta.toFixed(1)}%</Text>
-				</View>
-			),
-		},
-		{
-			title: 'Squat Performance',
-			content: (
-				<PerformanceCard exercise={squat} fallback="No squat data" />
-			),
-		},
-		{
-			title: 'Bench Performance',
-			content: (
-				<PerformanceCard exercise={bench} fallback="No bench data" />
-			),
-		},
-		{
-			title: 'Personal Records',
-			content: (
-				<View style={{ gap: 8 }}>
-					{session.exercises.map(ex => (
-						<View key={ex.name} style={styles.prRow}>
-							{icon('award', 16, ex.pr.improved ? COLORS.accentAlt : COLORS.accent)}
-							<Text style={styles.rowLabel}>{ex.name}</Text>
-							<Text style={[styles.rowValue, { color: ex.pr.improved ? COLORS.accentAlt : COLORS.text }]}>
-								{ex.pr.current} kg {ex.pr.improved ? 'NEW' : ''}
-							</Text>
-							{ex.pr.previous > 0 && !ex.pr.improved && (
-								<Text style={styles.mutedText}>Best: {ex.pr.previous} kg</Text>
-							)}
-						</View>
-					))}
-				</View>
-			),
-		},
-		{
-			title: 'Overall Metrics',
-			content: (
-				<View style={{ gap: 10 }}>
-					<Row label="Avg Weight / set" value={`${session.avgWeight.toFixed(1)} kg`} icon={icon('bar-chart-2')} />
-					<Row label="Intensity" value={`${session.intensity.toFixed(1)} kg/min`} icon={icon('trending-up')} />
-					<Row label="Total Volume" value={`${Math.round(session.totalVolume)} kg`} icon={icon('activity')} />
-				</View>
-			),
-		},
-	];
-};
-
-const PerformanceCard = ({ exercise, fallback }: { exercise: ProcessedExercise | undefined; fallback: string }) => {
-	if (!exercise) return <Text style={styles.mutedText}>{fallback}</Text>;
-	return (
-		<View style={{ gap: 6 }}>
-			<Row label="Avg Reps" value={exercise.stats.avgReps.toFixed(1)} />
-			<Row label="Avg Weight" value={`${exercise.stats.avgWeight.toFixed(1)} kg`} />
-			<Row label="Volume" value={`${Math.round(exercise.stats.volume)} kg`} />
-			<Text style={[styles.mutedText, { color: exercise.pr.improved ? COLORS.accentAlt : COLORS.muted }]}>
-				{exercise.pr.improved ? 'New PR achieved' : `Best: ${exercise.pr.current} kg`}
-			</Text>
-		</View>
-	);
-};
-
-const Row = ({ label, value, icon }: { label: string; value: string; icon?: React.ReactNode }) => (
-	<View style={styles.row}>
-		<View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-			{icon}
-			<Text style={styles.rowLabel}>{label}</Text>
-		</View>
-		<Text style={styles.rowValue}>{value}</Text>
-	</View>
-);
-
 const formatReadable = (seconds: number) => {
 	const mins = Math.floor(seconds / 60);
 	const secs = seconds % 60;
@@ -719,6 +654,11 @@ const styles = StyleSheet.create({
 	secondaryButton: { borderColor: COLORS.border, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, backgroundColor: COLORS.card },
 	secondaryText: { color: COLORS.text, fontWeight: '700' },
 	summaryHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+	carouselWrap: { width: SCREEN_WIDTH, marginHorizontal: -16, marginVertical: 16 },
+	carouselPage: { width: SCREEN_WIDTH, alignItems: 'center' },
+	carouselDots: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8, marginTop: 12 },
+	dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: COLORS.border },
+	dotActive: { width: 22, borderRadius: 6, backgroundColor: COLORS.accent },
 	cardGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
 	cardShell: { width: '48%', aspectRatio: 1, backgroundColor: COLORS.overlay, borderRadius: 16, borderWidth: 1, borderColor: COLORS.border, padding: 12 },
 	cardTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
